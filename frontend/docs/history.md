@@ -2,6 +2,14 @@
 
 최신 작업이 맨 위에 오도록 기록한다.
 
+### [2026-12-08] 대시보드 「상호명 대조 N건」이 항상 0건으로 보이는 문제 (TT-236)
+- **작업 내용**:
+  - `api/card-upload-service.js` `toUploadRow()`: 서버 거래의 공공데이터 상호명 목록 번호(`listId`)를 거래에 같이 담음 (한 줄)
+  - `utils/dashboard-model.js`: `isMatched()` 추가 · 대조 건수는 `listId`가 있는 거래로 셈 (체험판 시절 브라우저 거래는 지금처럼 `method` 글자로)
+  - `tests/prototype-flows.mjs`: `listId` 있는 거래 1건 · 없는 거래 1건 → 대조 1 · 미매칭 1 검사 추가
+- **변경 사유**: 「한눈에 보는 나의 소비」의 「상호명 대조」가 항상 0건, 「미매칭·기타」가 전체 건수로 보였음 · 예전 코드가 체험판 거래의 `method` 글자로만 셌는데 서버 거래에는 `method`가 없음
+- **검증 결과**: `npm test` 통과 · prettier 통과
+
 ### [2026-12-08] 상담 채팅 다시 들어오면 이전 대화 바로 보이기 (TT-238)
 - **작업 내용**:
   - `api/consult-service.js`: `fetchMyConsultRoom()` 추가 (CONSULT-04 `GET /api/consult/rooms/me` · 방이 없으면 null)
