@@ -2,6 +2,11 @@
 
 최신 작업이 맨 위에 오도록 기록한다.
 
+### [2026-12-08] 그룹 통계 원본 · 갱신 스크립트를 database/ 로 이동 (TT-244)
+- **작업 내용**: `src/data/statistics/` 원본 · 정제 파일 5개와 `scripts/refresh-group-stat.mjs` 를 `database/statistics` · `database/scripts` 로 옮김 · 화면이 읽는 `group-stat-2024.json` · `group-stat-metadata.json` 은 그대로 (`utils/group-model.js`) · `docs/PROJECT_STRUCTURE.md` 목록
+- **변경 사유**: 발표 후 개선 메모 7번 · PR #103 리뷰 (자세한 내용은 `database/docs/history.md`)
+- **검증 결과**: `npm test` 통과 · `vite build` 성공 (화면 코드 · import 변경 없음)
+
 ### [2026-12-08] 정보 입력 · 시뮬레이션에서 빠지거나 틀린 칸을 빨간색으로 표시 (TT-243)
 - **작업 내용**:
   - `api/services.js`: `taxDataProblem()` 추가 · `validateTaxData()` 와 같은 검사인데 문구와 함께 틀린 칸 이름(`field`)도 돌려줌 (`validateTaxData` 는 그대로 문구만) · `amountLimitProblem()` (상한 넘은 칸) · `submitProblem()` (계산 버튼에서만: 중소기업 감면 신청 여부 · 예상 결과 안내 확인 체크) · `FIELD_STEP` (칸 → 단계 번호)

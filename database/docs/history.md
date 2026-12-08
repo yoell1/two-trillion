@@ -2,6 +2,14 @@
 
 최신 작업이 맨 위에 오도록 기록한다.
 
+### [2026-12-08] 그룹 통계 원본 · 갱신 스크립트를 database/ 로 이동 (TT-244)
+- **작업 내용**:
+  - `frontend/src/data/statistics/` 의 원본 · 정제 파일 5개(`gender-age-2024.xlsx` · `.csv` · `salary-2024.xlsx` · `.csv` · `stat-file.json`) → `database/statistics/` (내용 그대로 · `stat-file.json` 의 `FILE_PATH` 만 `database/statistics/...` 로)
+  - `frontend/scripts/refresh-group-stat.mjs` → `database/scripts/` · 경로를 스크립트 위치 기준으로 계산(어느 폴더에서 실행해도 됨) · xlsx 패키지는 `frontend` 것을 `createRequire` 로 씀 · 화면용 스냅샷 2개는 `frontend/src/data/statistics` 에 씀
+  - `database/README.md` 「그룹 통계 원본 · 갱신 스크립트」 · 루트 README 구조도
+- **변경 사유**: 발표 후 개선 메모 7번 · PR #103 리뷰 「화면과 직접 관련 없는 데이터 검증 용도 → database/」
+- **검증 결과**: 옮긴 스크립트 실행 → 화면용 json 2개 · csv 2개가 기존 파일과 같음(차이 0) · `stat-file.json` 은 경로 4줄만 다름 · DB(`02_기준데이터.sql`) 변경 없음
+
 ### [2026-12-08] 00_초기화.sql 에서 챗봇 테이블 삭제 줄 정리 (TT-241)
 - **작업 내용**:
   - `database/00_초기화.sql`: v4.5(11/26 · TT-186)에서 없앤 `CHAT_SESSION` · `CHAT_MESSAGE` 테이블 · 시퀀스(`SEQ_CHAT_SESSION` · `SEQ_CHAT_MESSAGE`) 삭제 4줄 · 설명 주석 2줄 · 1줄 설명의 「(+ v4.4 이하 계정에 남아 있는 …)」 삭제 → 지금 테이블 22개 · 시퀀스 20개만 지움
