@@ -2,6 +2,11 @@
 
 최신 작업이 맨 위에 오도록 기록한다.
 
+### [2026-12-08] .env.example 에 ALLOWED_ORIGINS 추가 (TT-240)
+- **작업 내용**: `backend/.env.example` 기본값 구역 맨 아래에 `ALLOWED_ORIGINS` 이름 · 설명 · 기본값 줄 추가 (주석 처리 · 코드 · 설정 변경 없음)
+- **변경 사유**: 발표 후 개선 메모 11번 · PR #103 점검에서 `ALLOWED_ORIGINS` 가 `application.yml` · `CorsConfig` · `WebSocketConfig` · backend README 4.2 에는 있는데 `.env.example` 에만 없었음 (11/25 TT-179 때 빠짐)
+- **검증 결과**: 기본값(`http://localhost:5173`)이 `application.yml` 의 `${ALLOWED_ORIGINS:http://localhost:5173}` 와 같은지 확인 · 주석 줄만 추가라 동작 변경 없음
+
 ### [2026-12-08] 상담 채팅 상담사 접속 여부 (TT-239)
 - **작업 내용**:
   - `consult/service/ConsultPresence.java` 새로 추가: 관리자가 `/sub/consult/{방번호}` 를 구독 · 구독 해제 · 연결 끊김(`SessionSubscribeEvent` · `SessionUnsubscribeEvent` · `SessionDisconnectEvent`)을 받아 방별 관리자 구독을 셈 · 0 → 1, 1 → 0 이 될 때만 그 방에 `{"type":"PRESENCE","roomId":12,"adminOnline":true}` 를 보냄 · 회원 구독은 세지 않음 · 서버 메모리에만 둠 (서버 1대 기준)
@@ -216,7 +221,6 @@
 - **변경 사유**: 계산 · 회원 API는 표에 있는데 PR #51 · #58로 들어간 알림 · 상담 API가 빠져 있었음
 - **검증 결과**: 문서만 바꿈 (코드 변경 없음) · 내용은 develop의 `NotificationController` · `ConsultController` · `ConsultService` · `WebSocketConfig`와 대조
 
-
 ### [2026-11-25] 허용 화면 주소(CORS · WebSocket)를 설정 파일로 분리 (TT-182 · PR #59)
 - **작업 내용**:
   - `application.yml`: `cors.allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173}` 추가
@@ -225,7 +229,6 @@
   - `backend/README.md` 4.2 추가 환경변수에 `ALLOWED_ORIGINS` · `frontend/vite.config.js` 주석
 - **변경 사유**: 허용 주소가 코드에 고정돼 있어 배포하면 운영 주소에서 API · 알림 · 채팅이 막힘 · 개발은 기본값 그대로, 배포는 환경변수만 바꾸면 되게 (강사님 확인 · 팀 공유)
 - **검증 결과**: `mvnw.cmd -B clean verify` 248개 통과 · 기존 `CorsConfigTest` · `SecurityConfigTest` 그대로 통과
-
 
 ### [2026-11-25] 관리자 상담 채팅 (WebSocket · STOMP) · 종 알림 (TT-153 · TT-154 · PR #58)
 - **작업 내용**:
