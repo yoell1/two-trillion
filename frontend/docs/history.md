@@ -2,6 +2,110 @@
 
 최신 작업이 맨 위에 오도록 기록한다.
 
+### [2026-12-08] react-router-dom 적용 · 해시 주소(#dashboard) → 주소(/dashboard) (TT-248)
+- **작업 내용** (노션 「내 파트 라우터 전환 계획」 ① 라우터만 교체):
+  - `react-router-dom` 7.18.5 추가 · `main.jsx` 에서 `BrowserRouter` 로 감쌈
+  - `routes/useHashRouting.js` 삭제 → `routes/paths.js` (화면 이름 ↔ 주소: `home` ↔ `/` · `dashboard` ↔ `/dashboard` · 예전 해시 주소 변환)
+  - `App.jsx`: 지금 화면(`page`)을 상태 대신 주소(`useLocation`)에서 읽음 · `go()` 는 `navigate()` (화면 · 컴포넌트의 `go('…')` 는 그대로) · 로그인 만료 · 로그인 검사 이동도 주소로 (`replace` 라 뒤로 가기로 막힌 화면에 다시 오지 않음) · 예전 주소(`/#dashboard`)로 들어오면 새 주소로 · `/expenses` 는 예전처럼 정보 입력 · 홈 앵커(`#features` · `#how`)는 그대로
+  - 시뮬레이션 입력 새로고침 복구(12/03 고은)는 `/input` 주소로 확인 (예전 `#input` 도 같게)
+  - `tests/render-pages.mjs` 는 `MemoryRouter` 로 감쌈 · `tests/prototype-flows.mjs` 에 주소 변환 검사 · `README.md` · `AGENTS.md` · 루트 README 구조도
+- **변경 사유**: 발표 후 개선 메모 3번 · 강사님 12/03 「발표 끝나면 react-router-dom 적용」 (주소의 `#home`)
+- **검증 결과**: `npm test` 통과 · `vite build` 성공 · prettier 통과 · 브라우저(Playwright · 서버 없이)로 확인: 홈 → 로그인 → 뒤로 가기 · 비로그인 `/dashboard` → `/login` · 로그인 상태 `/login` → `/dashboard` · 사이드바 이동 · 뒤로 가기 · 예전 주소 `/#stats` → `/stats` · `/expenses` → `/input` · `/profile` 새로고침 유지 · 홈 `#how` 앵커 유지 · `vite preview` 에서 `/stats` 직접 열기 200
+- **남은 것**: 계획 ② (App.jsx 상태를 화면 · Context 로 나누기)는 팀과 주소 · 공용 상태 정한 뒤
+
+### [2026-12-08] globals.css 의 페이지 전용 스타일을 *.module.css 로 분리 (TT-247)
+- **작업 내용**:
+  - 한 컴포넌트에서만 쓰는 클래스의 규칙(미디어 쿼리 안 포함)을 `globals.css`에서 옮김 · 클래스 이름은 모듈 방식(camelCase)으로 · 다른 전역 클래스와 같이 쓰는 선택자는 `:global(...)`
+    - `components/expense/SimulationSpend.module.css`: `.spend-row` · `.spend-amount` · `.spend-delete` (리뷰 예시)
+    - `components/guide/TaxGuidePanel.module.css`: `.tax-guide` · `-title` · `-list` · `-item` · `-toggle` · `-name` · `-body` · `-notice` · `-status` (대시보드 `.dash-ai` 안 스크롤 규칙 포함)
+    - `pages/statistics/GroupStats.module.css`: `.comparison-bars` · `.comparison-bar` · `.bar-track` · `.stats-explanation`
+    - `components/common/DeductionDetails.module.css`: `.deduction-response-scroll` · `.deduction-response-table` · `.deduction-signed-track` · `.negative-amount`
+  - `globals.css` 329줄 → 각 모듈 · 4개 컴포넌트 `className` 을 `styles.이름` 으로 · `AGENTS.md` 규칙 한 줄
+  - 모듈 CSS 는 `main.jsx` 에서 `globals.css` 보다 먼저 읽혀서, `.card` 와 같은 칸(padding)을 덮어쓰는 `.tax-guide` 는 `:global(.card).taxGuide` 로 우선순위를 올림
+- **변경 사유**: 발표 후 개선 메모 10번 · PR #103 리뷰 「페이지 안에서만 쓰는 스타일(예: .spend-row)은 *.module.css 로」 · 여러 화면이 같이 쓰는 클래스(`.card` · `.upload-file` · `.dash-*` 등)는 그대로 둠
+- **검증 결과**: 옮기기 전 · 후 같은 화면(가상 소비 카드 · 절세 가이드(대시보드 칸 안 · 밖) · 그룹 통계 · 공제 상세 표(결과 이력 표 안 · 밖))을 브라우저에 띄워 요소 339개의 계산된 스타일 · 크기를 비교 → 폭 1280 · 700 · 360 모두 차이 0 · `npm test` 통과 · `vite build` 성공 · prettier 통과
+
+### [2026-12-08] components/ui 를 용도별 폴더로 묶기 (TT-246)
+- **작업 내용** (파일 위치 · import 경로만 · 컴포넌트 내용 변경 없음):
+  - shadcn/ui 기본 구성(한 폴더 60개) → `ui/button/`(4) · `ui/input/`(15 · input · input-group · input-otp · textarea · switch · select 등) · `ui/message/`(5 · message · message-scroller 등) · `ui/overlay/`(11) · `ui/navigation/`(5) · `ui/layout/`(11) · `ui/feedback/`(10)
+  - ui 끼리 · 화면에서 부르는 import 경로 수정 (16개 파일 · 스크립트로 일괄 변환 후 남은 옛 경로 0건 확인) · 루트 README 구조도 · `docs/PROJECT_STRUCTURE.md`
+- **변경 사유**: 발표 후 개선 메모 9번 · PR #103 리뷰 「ui/input/ · ui/message/ 처럼 용도 · 구성요소별 폴더」
+- **검증 결과**: `npm test` 통과 (전체 모듈 번들 128 포함) · `vite build` 성공 · 바꾼 파일 prettier 통과
+
+### [2026-12-08] src/api 파일을 기능별 폴더로 나누기 (TT-245)
+- **작업 내용** (파일 위치 · import 경로만 · 코드 내용 변경 없음):
+  - `api/common/`(api-client · http) · `member/`(account · member-api · qualification) · `tax/`(services · income · calculation · calculation-contract · erd-contract · benefit) · `expense/`(expense · card-upload) · `simulation/`(prediction) · `statistics/`(statistics) · `support/`(inquiry · faq · guide · consult · consult-socket) · `notification/`(notification · notification-stream) · `admin/`(admin-member · admin-prediction · tax-criteria · access-log) · 단위 테스트(`*.test.js`)는 대상 파일 옆
+  - 화면 · 컴포넌트 · `tests/*.mjs` · `package.json` test 스크립트의 경로 수정 (55개 파일 · 스크립트로 일괄 변환 후 남은 옛 경로 0건 확인)
+  - 루트 README 구조도 · `frontend/README.md` · `AGENTS.md` · `docs/PROJECT_STRUCTURE.md`
+- **변경 사유**: 발표 후 개선 메모 8번 · PR #103 리뷰 「api 파일을 페이지 · 기능별 폴더로」
+- **검증 결과**: `npm test` 통과 (화면 렌더 · 전체 모듈 번들 128 포함) · `vite build` 성공 · 바꾼 파일 prettier 통과
+
+### [2026-12-08] 그룹 통계 원본 · 갱신 스크립트를 database/ 로 이동 (TT-244)
+- **작업 내용**: `src/data/statistics/` 원본 · 정제 파일 5개와 `scripts/refresh-group-stat.mjs` 를 `database/statistics` · `database/scripts` 로 옮김 · 화면이 읽는 `group-stat-2024.json` · `group-stat-metadata.json` 은 그대로 (`utils/group-model.js`) · `docs/PROJECT_STRUCTURE.md` 목록
+- **변경 사유**: 발표 후 개선 메모 7번 · PR #103 리뷰 (자세한 내용은 `database/docs/history.md`)
+- **검증 결과**: `npm test` 통과 · `vite build` 성공 (화면 코드 · import 변경 없음)
+
+### [2026-12-08] 정보 입력 · 시뮬레이션에서 빠지거나 틀린 칸을 빨간색으로 표시 (TT-243)
+- **작업 내용**:
+  - `api/services.js`: `taxDataProblem()` 추가 · `validateTaxData()` 와 같은 검사인데 문구와 함께 틀린 칸 이름(`field`)도 돌려줌 (`validateTaxData` 는 그대로 문구만) · `amountLimitProblem()` (상한 넘은 칸) · `submitProblem()` (계산 버튼에서만: 중소기업 감면 신청 여부 · 예상 결과 안내 확인 체크) · `FIELD_STEP` (칸 → 단계 번호)
+  - `api/expense-service.js`: `uploadProblem()` 추가 (결제수단 없는 파일 → `field: 'upload'`) · `uploadBlocker` 는 그대로 문구만
+  - `TaxInfoForm.jsx`: 틀린 칸을 빨간 테두리 + 연한 빨간 배경 · `aria-invalid` 로 표시 → 그 칸으로 포커스 · 화면 가운데로 스크롤 · 다른 단계 칸이면 그 단계로 이동 · 그 칸을 고치면 표시와 안내 문구 해제 · 브라우저 필수 검사(말풍선)에 걸린 칸도 `onInvalidCapture` 로 같이 표시 · 중소기업 감면 「확인 필요」를 서버 요청 전에 폼에서 먼저 막음
+  - `ExpenseUpload.jsx`: `markUnknown` · 결제수단 없는 파일 카드와 결제수단 선택 칸을 빨갛게
+  - `styles/globals.css`: `.field-invalid` · `.checkline.field-invalid` · `.upload-file-invalid`
+  - `tests/prototype-flows.mjs`: 칸 이름 · 단계 · 계산 버튼 검사 추가
+- **변경 사유**: 발표 후 개선 메모 18번 · 필수값을 빼고 다음 단계 · 계산을 누르면 토스트나 폼 아래 안내만 나와 어느 칸인지 알 수 없었음 · 중소기업 감면은 서버 요청 직전에야 토스트로 막혔음
+- **검증 결과**: `npm test` 통과 · `vite build` 성공 · prettier 통과 · 브라우저(Playwright)로 확인: 총급여 · 기납부 빈칸 · 자녀 수 > 부양가족 · 무주택 세대주 「확인 필요」 · 안내 확인 체크 · 중소기업 감면 「확인 필요」 · IRP 상한 · 결제수단 없는 파일 → 각각 그 칸만 빨갛게 · 포커스 · 1단계에서 6단계 버튼을 누르면 2단계 총급여로 이동 · 고치면 해제 · 다 맞으면 계산 진행
+
+### [2026-12-08] 정보 입력 6단계 자격 정보 안내 문구 현행화 (TT-242)
+- **작업 내용**: `TaxInfoForm.jsx` 6단계 노란 안내 · 「법정 자격 판정·계산은 아직 연결되지 않아 이 입력만으로 공제·감면을 확정하지 않습니다」 · 「시나리오 저장 컬럼이 없어」 → 계산할 때 회원정보에 저장되어 청년 혜택 자격 진단에 쓰임 · 무주택 세대주는 월세 · 주택청약 공제에도 반영 · 중소기업 감면은 신청 여부로 계산 · 입사일 · 군 복무 · 회사 규모는 시뮬레이션에서 바꿀 수 없음 (화면 문구만 · 동작 변경 없음)
+- **변경 사유**: 발표 후 개선 메모 13번 · 12/01 자격 정보 저장(`qualification-service.js`) 뒤로 서버가 이 값으로 진단 · 계산하는데 안내는 11월 초 문구 그대로였음
+- **검증 결과**: 근거 확인 · 계산 서버 `tax_calculator.py` (무주택 세대주 → 주택청약 · 월세 · `sme_reduction_yn` → 중소기업 감면) · `HttpCalcClient` (혜택 진단에 입사일 · 군 복무 · 회사 규모) · prettier 통과
+
+### [2026-12-08] 상담 채팅 상담사가 들어왔을 때만 「상담사가 연결되었어요」 (TT-239)
+- **작업 내용**:
+  - `api/consult-socket.js`: 방 구독으로 온 글 가운데 `type: 'PRESENCE'` 는 메시지 목록에 넣지 않고 `onPresence(adminOnline)` 로 넘김
+  - `api/consult-service.js`: `fetchConsultPresence(roomId)` 추가 (CONSULT-05 · 연결될 때마다 한 번)
+  - `ConsultChat.jsx`: 회원 화면 상태 문구 · 상담사가 방에 있으면 「상담사가 연결되었어요」, 없으면 「상담사를 기다리고 있어요 · 메시지를 남기면 확인 후 답변해요」 · 아직 모르면 지금 문구 · 관리자 화면은 그대로 「연결됨」
+  - `tests/consult-chat.mjs`: 접속 여부 조회 주소 · PRESENCE 알림이 메시지로 들어가지 않는지 검사 추가
+- **변경 사유**: 발표 후 개선 메모 (12/03 강사님 피드백) · TT-227 에서 임시로 바꾼 문구를 실제 상담사 접속 여부에 맞게
+- **검증 결과**: `tests/consult-chat.mjs` 통과 · 고친 파일 prettier 통과
+
+### [2026-12-08] 대시보드가 브라우저에 남은 예전 결과를 DB 결과보다 먼저 보여 주는 문제 (TT-237)
+- **작업 내용**:
+  - `App.jsx`: 대시보드 · 통계 화면에 들어오면 항상 DB 최신 결과(`fetchLatestCalculation`)를 불러와 씀 · 같은 결과(`predictionId`)면 그대로 둬서 다시 그리지 않음 · 계산한 적 없거나 연결이 안 되면 지금 화면 유지
+- **변경 사유**: 예전엔 브라우저에 결과가 있으면 DB를 묻지 않아서, 다른 브라우저 · 다른 PC에서 다시 계산했어도 예전 결과가 보였음 (다시 계산해야 맞춰졌음)
+- **검증 결과**: `npm test` 통과 · prettier 통과
+
+### [2026-12-08] 대시보드 「상호명 대조 N건」이 항상 0건으로 보이는 문제 (TT-236)
+- **작업 내용**:
+  - `api/card-upload-service.js` `toUploadRow()`: 서버 거래의 공공데이터 상호명 목록 번호(`listId`)를 거래에 같이 담음 (한 줄)
+  - `utils/dashboard-model.js`: `isMatched()` 추가 · 대조 건수는 `listId`가 있는 거래로 셈 (체험판 시절 브라우저 거래는 지금처럼 `method` 글자로)
+  - `tests/prototype-flows.mjs`: `listId` 있는 거래 1건 · 없는 거래 1건 → 대조 1 · 미매칭 1 검사 추가
+- **변경 사유**: 「한눈에 보는 나의 소비」의 「상호명 대조」가 항상 0건, 「미매칭·기타」가 전체 건수로 보였음 · 예전 코드가 체험판 거래의 `method` 글자로만 셌는데 서버 거래에는 `method`가 없음
+- **검증 결과**: `npm test` 통과 · prettier 통과
+
+### [2026-12-08] 상담 채팅 다시 들어오면 이전 대화 바로 보이기 (TT-238)
+- **작업 내용**:
+  - `api/consult-service.js`: `fetchMyConsultRoom()` 추가 (CONSULT-04 `GET /api/consult/rooms/me` · 방이 없으면 null)
+  - `pages/support/ConsultChat.jsx` 회원 화면: 들어오자마자 내 방을 확인해서 방이 있으면 바로 대화 표시 · 없을 때만 「상담 시작하기」 · 확인 중에는 「전에 나눈 대화를 확인하는 중…」 · 확인에 실패하면 지금처럼 버튼
+  - `tests/consult-chat.mjs`: 주소 · 방식 검사에 CONSULT-04 추가 · 방이 없으면 null 검사
+- **변경 사유**: 다시 들어오면 이전 대화가 안 보이고 「상담 시작하기」를 눌러야 같은 방이 열렸음 (강사님 12/03 · 발표 후 개선 메모 2번)
+- **검증 결과**: `npm test` 통과 · prettier 통과 · 방 확인은 방을 만들지 않으므로 탭만 봐도 방이 생기지 않음은 그대로
+
+### [2026-12-08] 정보 입력 입사일 기본값(2023-03-01) 제거 (TT-235)
+- **작업 내용**:
+  - `api/services.js` 처음 값(`initial`)의 `employed: '2023-03-01'` → 빈 값
+- **변경 사유**: 입사일을 넣은 적 없는 회원도 계산하면 이 기본값이 회원정보(HIRE_DATE)에 저장돼 청년 혜택 자격진단에 「입사일 2023-03-01」로 나오고 판정에 쓰였음 (12/04 test1234로 확인 · 계산 전 NULL → 계산 후 2023-03-01) · 체험판 시절 예시 값이 남아 있던 것
+- **검증 결과**: 서버에 입사일이 있으면 화면은 지금처럼 그 값으로 채워짐(`qualificationToInput`) · 입사일이 비면 저장 때 null(`toProfileRequest`) · `npm test` 통과 · prettier 통과
+
+### [2026-12-08] 대시보드 공제·감면 상세의 최종 반영액 항목 코드 맞추기 (TT-234)
+- **작업 내용**:
+  - `pages/dashboard/Dashboard.jsx` `groupAmount()`: 항목 코드를 계산 서버 상세(DEDUCTION_TYPE.TYPE_CODE)와 같게 — FAMILY → PERSON_BASIC · HEALTH_EMPLOYMENT → HEALTH_INSURANCE · PENSION_SAVING → PENSION · SME → SME_YOUTH (카드 · 월세 · 주택청약은 원래 맞음)
+  - 추가 부양가족: PERSON_BASIC은 본인 포함 인적공제(1인당 금액 × (1 + 부양가족))라 부양가족 몫만 표시
+  - 중소기업 감면: 감면을 받지 않으면 서버 상세에 SME_YOUTH 줄이 없어 「제공된 계산 내역 없음」 대신 0원
+- **변경 사유**: 「계산에 반영된 공제·감면」 → 「상세 확인」의 「최종 ○○ 반영액」이 추가 부양가족 · 연금저축·IRP · 중소기업 감면은 「제공된 계산 내역 없음」, 사회보험료는 국민연금만 더해져 틀리게 보임 (12/04 시연 영상 찍다가 발견 · 처음 프로젝트 때 코드가 남아 있었음) · 환급액 계산과 「세금 계산 상세」는 원래 맞았음
+- **검증 결과**: `npm test` 전부 통과 · 바꾼 함수에 계산 서버 상세 모양의 값(부양가족 3명 · 국민연금 1,600,000 · 건강·고용 1,400,000 · 연금계좌 450,000 · 감면 없음)을 넣어 추가 부양가족 4,500,000 · 사회보험료 3,000,000 · 연금저축·IRP 450,000 · 중소기업 감면 0원 확인 · prettier 통과
+
 ### [2026-12-03] 시뮬레이션 시작 전 저장된 소득과 마지막 계산 결과 비교 (TT-228 · F-04-01)
 - **작업 내용**:
   - `api/income-service.js`: `incomeDiffFromResult()` 추가 · 저장된 소득과 계산 결과의 총급여 · 기납부세액 · 국민연금 · 건강·고용보험(항목별 내역의 대상 금액) 비교 → 다른 항목 이름 목록
@@ -92,6 +196,7 @@
   - `npm test` · `npm run build` · 고친 파일 prettier 통과
   - 공용 서버 화면에 같은 CSS를 넣어 확인: 자격 정보 값 오른쪽 정렬 · 왼쪽 칸 560px에서 「열기」 내역이 카드 안에 들어오고 공제 내역 표는 가로 스크롤
   
+
 ### [2026-12-02] 회원가입 중복확인 복구 안내 · 한쪽만 같을 때 알림창 (TT-219 · F-01-01 · F-01-05 · PR #91)
 - **작업 내용**:
   - `pages/auth/AccountForms.jsx`: 중복확인 결과가 복구 가능(`restorable`)이면 「사용 가능한 …입니다.」 대신 서버 안내 문구를 같은 자리에 표시 · 중복 · 형식 오류 문구도 각 입력칸 아래(`checkMessage`)에 빨간색으로 표시 · 가입 요청이 `RESTORE_MISMATCH`(아이디 · 이메일 중 한쪽만 기존 탈퇴 계정과 같음)로 실패하면 알림창으로 안내
@@ -137,6 +242,7 @@
   - 비밀번호 변경 → 로그인 화면 · 안내 문구 · 다른 창 세션도 로그아웃 · 틀린 비밀번호는 로그인 유지
   - 1001 탈퇴 · 권한 해제 시 alert 창으로 안내
   
+
 ### [2026-12-01] 종 알림 날짜 표시 · 바깥 클릭 시 닫기 · 상담 알림은 상담 채팅 탭으로 (TT-216 · F-09-03)
 - **작업 내용**:
   - `api/notification-service.js`: `alertTimeLabel()` 추가 · 오늘 알림은 시각만, 지난 알림은 날짜도 (예: 11/30 오후 01:46)

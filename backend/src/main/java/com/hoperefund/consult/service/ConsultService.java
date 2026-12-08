@@ -58,6 +58,19 @@ public class ConsultService {
         }
     }
 
+    /**
+     * ⑥ [추가 12/08] 내 상담 방 번호만 확인 (방을 만들지 않음) · 없으면 null · 관리자는 자기 방이 없으므로 null
+     *
+     * <p>고객센터 「상담 채팅」 탭에 들어왔을 때 전에 나눈 대화가 있으면 바로 보여 주려고 씀 (탭만 봐도 방이 생기지 않게
+     * 만들기는 ① 「상담 시작하기」에서만)
+     */
+    public Long findMyRoom(ConsultUser user) {
+        if (user.admin()) {
+            return null;
+        }
+        return consultMapper.findRoomIdByMember(user.memberId());
+    }
+
     /** ③ · ⑤ 방에 들어올 수 있는지 (방 주인 회원 또는 관리자) · 없는 방이면 false */
     public boolean canAccess(ConsultUser user, long roomId) {
         Long owner = consultMapper.findRoomOwner(roomId);
@@ -100,6 +113,11 @@ public class ConsultService {
         long messageId = consultMapper.nextMessageId();
         consultMapper.insertMessage(messageId, roomId, user.memberId(), content);
         return consultMapper.findMessage(messageId);
+    }
+
+    /** [추가 12/08 · 이우진 · TT-239] 상담사 접속 여부를 물어볼 수 있는 방인지 (지난 메시지 조회와 같은 404 규칙) */
+    public void checkRoomReadable(ConsultUser user, long roomId) {
+        checkReadAccess(user, roomId);
     }
 
     /** 관리자 방 목록: 최근 메시지 순 · 아이디 일부 가림 */

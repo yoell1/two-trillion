@@ -4,34 +4,49 @@
 // 글자만 보내요 · 사진 · 파일은 보내지 않음 (11/24 결정 · 증명서 사진의 민감 정보 보관 책임 · 기한)
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Headphones, RefreshCw, Send } from 'lucide-react';
-import { accountService } from '@/api/account-service.js';
+import { accountService } from '@/api/member/account-service.js';
 import {
   CONTENT_MAX,
   PAGE_SIZE,
   checkContent,
   contentLength,
   fetchConsultMessages,
+  fetchConsultPresence,
   fetchConsultRooms,
+  fetchMyConsultRoom,
   formatConsultTime,
   isMine,
   mergeMessages,
   myMemberId,
   openConsultRoom,
   senderLabel,
-} from '@/api/consult-service.js';
-import { openConsultSocket } from '@/api/consult-socket.js';
+} from '@/api/support/consult-service.js';
+import { openConsultSocket } from '@/api/support/consult-socket.js';
 import { Btn } from '@/components/common/site-primitives.jsx';
 import styles from './ConsultChat.module.css';
 
 const STATUS_TEXT = {
   CONNECTING: '연결 중',
   // [수정 12/03 이우진 · TT-227] 「연결됨」은 상담사가 들어왔다는 뜻으로 읽힐 수 있어 상담사 유무와 상관없이 맞는 문구로 (강사님 허락)
-  // 상담사가 실제로 들어왔는지에 따라 표시를 바꾸는 것은 발표 뒤에
-  CONNECTED: '메시지를 보내면 상담사가 확인 후 답변해요', // 회원 화면 · 관리자 화면은 아래에서 「연결됨」
+  // [수정 12/08 이우진 · TT-239] 발표 후 개선: 회원 화면은 상담사가 실제로 방에 있는지에 따라 아래 MEMBER_CONNECTED_TEXT 로
+  CONNECTED: '메시지를 보내면 상담사가 확인 후 답변해요', // 상담사 접속 여부를 아직 모를 때 · 관리자 화면은 아래에서 「연결됨」
   RECONNECTING: '연결이 끊겨 다시 연결하는 중',
   DENIED: '연결이 막혔어요 · 다시 로그인한 뒤 들어와 주세요',
   NO_LOGIN: '로그인이 필요해요',
 };
+
+// [추가 12/08 · 이우진 · TT-239] 회원 화면 · 서버와 연결된 뒤 상담사가 이 방을 보고 있는지 (null = 아직 모름)
+const MEMBER_CONNECTED_TEXT = {
+  true: '상담사가 연결되었어요',
+  false: '상담사를 기다리고 있어요 · 메시지를 남기면 확인 후 답변해요',
+};
+
+/** 방 위 상태 문구: 관리자는 「연결됨」 · 회원은 상담사 접속 여부까지 */
+function roomStatusText(status, admin, adminOnline) {
+  if (status !== 'CONNECTED') return STATUS_TEXT[status] || status;
+  if (admin) return '연결됨';
+  return MEMBER_CONNECTED_TEXT[adminOnline] || STATUS_TEXT.CONNECTED;
+}
 
 export default function ConsultChat({ notify }) {
   const account = accountService.current();
@@ -52,9 +67,28 @@ export default function ConsultChat({ notify }) {
 }
 
 // 회원: 버튼을 눌러야 방을 열어요 (탭만 봐도 방이 생기지 않게)
+// [수정 12/08 이우진] 전에 나눈 대화(방)가 있으면 들어오자마자 그 방을 보여 줌 (방이 없을 때만 「상담 시작하기」)
+// 이유: 다시 들어오면 이전 대화가 안 보이고 「상담 시작하기」를 눌러야 같은 방이 열렸음 (강사님 12/03)
+// 내 방 확인(CONSULT-04)은 방을 만들지 않음 · 확인에 실패하면 지금처럼 버튼을 보여 줌
 function MemberConsult({ notify }) {
   const [roomId, setRoomId] = useState(null);
   const [opening, setOpening] = useState(false);
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    let ignore = false;
+    fetchMyConsultRoom()
+      .then((found) => {
+        if (!ignore && found) setRoomId(found);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!ignore) setChecking(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   async function start() {
     setOpening(true);
@@ -68,6 +102,7 @@ function MemberConsult({ notify }) {
   }
 
   if (roomId) return <ConsultRoom roomId={roomId} admin={false} notify={notify} />;
+  if (checking) return <p className="muted">전에 나눈 대화를 확인하는 중…</p>;
   return (
     <div className="empty">
       <Headphones size={32} />
@@ -176,6 +211,7 @@ function ConsultRoom({ roomId, admin, title, onBack, notify }) {
   const [hasMore, setHasMore] = useState(false);
   const [loadingOld, setLoadingOld] = useState(false);
   const [status, setStatus] = useState('CONNECTING');
+  const [adminOnline, setAdminOnline] = useState(null); // [추가 12/08 · TT-239] 상담사가 이 방에 있는지 (회원 화면용)
   const [draft, setDraft] = useState('');
   const [sendError, setSendError] = useState('');
   const socket = useRef(null);
@@ -186,7 +222,19 @@ function ConsultRoom({ roomId, admin, title, onBack, notify }) {
   // 방에 들어오면: 가장 최근 30개 → 실시간 연결 · 방을 나가면 연결 끊기
   useEffect(() => {
     let ignore = false;
+    let presenceSeq = 0; // 실시간 알림이 먼저 오면 그보다 늦게 도착한 조회 결과는 버림
     stickBottom.current = true;
+    setAdminOnline(null);
+    // 연결될 때마다(처음 · 다시 연결) 한 번 물어봄 · 실패하면 「모름」으로 두고 기본 문구
+    const checkPresence = () => {
+      if (admin) return;
+      const seq = ++presenceSeq;
+      fetchConsultPresence(roomId)
+        .then((online) => {
+          if (!ignore && seq === presenceSeq) setAdminOnline(online);
+        })
+        .catch(() => {});
+    };
     fetchConsultMessages(roomId)
       .then((list) => {
         if (ignore) return;
@@ -199,7 +247,14 @@ function ConsultRoom({ roomId, admin, title, onBack, notify }) {
     socket.current = openConsultSocket({
       roomId,
       onStatus: (next) => {
-        if (!ignore) setStatus(next);
+        if (ignore) return;
+        setStatus(next);
+        if (next === 'CONNECTED') checkPresence();
+      },
+      onPresence: (online) => {
+        if (ignore) return;
+        presenceSeq += 1;
+        setAdminOnline(online);
       },
       onMessage: (message) => {
         if (!ignore && message.roomId === roomId) {
@@ -223,7 +278,7 @@ function ConsultRoom({ roomId, admin, title, onBack, notify }) {
       socket.current?.close();
       socket.current = null;
     };
-  }, [roomId]);
+  }, [roomId, admin]);
 
   // 새 메시지가 오면 맨 아래로 (위로 올려 지난 대화를 보는 중이면 그대로)
   useEffect(() => {
@@ -286,7 +341,7 @@ function ConsultRoom({ roomId, admin, title, onBack, notify }) {
         <div>
           <h3>{title || '상담사와 1:1 채팅'}</h3>
           <small className={status === 'CONNECTED' ? styles.online : styles.offline}>
-            {admin && status === 'CONNECTED' ? '연결됨' : STATUS_TEXT[status] || status}
+            {roomStatusText(status, admin, adminOnline)}
           </small>
         </div>
       </div>

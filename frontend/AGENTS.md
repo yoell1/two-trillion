@@ -42,9 +42,10 @@ src/
 ## 규칙
 
 - 컴포넌트는 함수형으로 작성한다. 파일 확장자는 컴포넌트 `.jsx`, 일반 유틸/로직 `.js`.
-- 기존 라우팅을 임의로 바꾸지 않는다. 기존 화면이 있으면 새 화면을 만들지 말고 기존 화면을 고친다.
+- 화면 이동은 react-router-dom 주소(`src/routes/paths.js` · 화면 이름 = 주소)를 쓴다. 화면 · 컴포넌트에서는 `go('화면 이름')`으로 이동한다 (12/08 · TT-248). 기존 화면이 있으면 새 화면을 만들지 말고 기존 화면을 고친다.
 - 기존 Sidebar · Topbar 등 공통 레이아웃(`components/layout`)을 재사용하고, 기존 색상 · 폰트 · 버튼 · 입력창 디자인을 유지한다.
 - 스타일은 기존 `src/styles/globals.css` 클래스를 쓰고, 새 화면은 같은 폴더에 `*.module.css`(CSS Modules)로 만든다. 인라인 스타일(`style={{...}}`)은 지양한다.
+- 한 화면 · 컴포넌트에서만 쓰는 스타일은 `globals.css`가 아니라 그 파일 옆 `*.module.css`에 둔다 (12/08 · TT-247). 모듈 CSS는 `globals.css`보다 먼저 읽히므로, 전역 클래스(`.card` 등)와 같은 속성을 덮어쓸 때는 `:global(.card).이름`처럼 우선순위를 올린다.
 - 이미지는 `<img>` 태그를 쓰고 `alt`를 반드시 작성한다.
 - 새 로직은 현재 테스트 환경에서 검증하고, Vitest 도입 후 `*.test.js` 단위 테스트를 함께 작성한다.
 - 금액은 원 단위 정수로 다루고, 화면에 보일 때만 `12,000원` 형식으로 바꾼다.
@@ -53,7 +54,7 @@ src/
 
 ## back API 연동
 
-- back API 호출은 `src/api/`에 모은다. 주소 · 방식 · 주고받는 이름은 **API 명세**(팀 노션 「희망환급 API 공통 규칙」 6번 표)를 그대로 따른다. 명세에 없는 이름을 지어 쓰지 않는다.
+- back API 호출은 `src/api/`에 모은다. 기능별 폴더(`common` · `member` · `tax` · `expense` · `simulation` · `statistics` · `support` · `notification` · `admin`)에 둔다 (12/08 · TT-245). 주소 · 방식 · 주고받는 이름은 **API 명세**(팀 노션 「희망환급 API 공통 규칙」 6번 표)를 그대로 따른다. 명세에 없는 이름을 지어 쓰지 않는다.
 - 공통 규칙: 주소는 `/api/복수형명사/...` · 조회 GET / 생성·실행 POST / 한 건 전체 저장 PUT / 삭제 DELETE · JSON 이름 camelCase
 - PUT은 보낸 값으로 전체를 덮어쓴다 → GET으로 불러온 값에 고친 칸을 합쳐 **모든 칸**을 보낸다.
 - 응답은 성공 · 실패 모두 공통 봉투 `{"success", "data", "meta", "error"}`다 (11/09 팀 합의). back API는 `src/api/api-client.js`의 `apiRequest()`로 부른다 → 성공이면 `data`만 돌려주고, 실패면 `error.code` · `error.message`(서버 오류 500 · 503에는 `errorId`)를 가진 Error로 바꿔 준다. `code`로 분기하고 `message`를 화면에 띄운다.

@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "format": "prettier --write \"src/**/*.{js,jsx,css,json}\"",
     "format:check": "prettier --check \"src/**/*.{js,jsx,css,json}\"",
-    "test": "node src/api/http.test.js && node src/api/member-api.test.js && node src/api/qualification-service.test.js && node tests/prototype-flows.mjs && node tests/feedback-contract.mjs && node tests/benefit-service.mjs && node tests/calculation-service.mjs && node tests/prediction-service.mjs && node tests/inquiry-service.mjs && node tests/access-log-service.mjs && node tests/admin-member-service.mjs && node tests/tax-criteria-service.mjs && node tests/admin-prediction-service.mjs && node tests/consult-chat.mjs && node tests/notification-stream.mjs && node tests/render-pages.mjs"
+    "test": "node src/api/common/http.test.js && node src/api/member/member-api.test.js && node src/api/member/qualification-service.test.js && node tests/prototype-flows.mjs && node tests/feedback-contract.mjs && node tests/benefit-service.mjs && node tests/calculation-service.mjs && node tests/prediction-service.mjs && node tests/inquiry-service.mjs && node tests/access-log-service.mjs && node tests/admin-member-service.mjs && node tests/tax-criteria-service.mjs && node tests/admin-prediction-service.mjs && node tests/consult-chat.mjs && node tests/notification-stream.mjs && node tests/render-pages.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.7.0",
@@ -33,6 +33,7 @@
     "react-dom": "19.2.6",
     "react-hook-form": "7.85.0",
     "react-resizable-panels": "4.12.2",
+    "react-router-dom": "7.18.5",
     "recharts": "3.8.0",
     "sonner": "2.0.8",
     "tailwind-merge": "3.6.0",

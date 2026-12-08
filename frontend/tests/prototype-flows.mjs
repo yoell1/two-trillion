@@ -13,12 +13,13 @@ const dir = fs.mkdtempSync(path.join(process.cwd(), 'tests/.hope-flow-'));
 //   브라우저 문의 · 기준값 · 접근 기록(prototype-records)
 //   남긴 검사: 나이 계산 · 업로드 묶음 · 중복 · 집계 · 입력 검사 · 표기 · 그룹 통계 · ERD DTO
 const sourceModules = {
-  'account-service': 'src/api/account-service.js',
-  services: 'src/api/services.js',
-  'expense-service': 'src/api/expense-service.js',
+  'account-service': 'src/api/member/account-service.js',
+  services: 'src/api/tax/services.js',
+  'expense-service': 'src/api/expense/expense-service.js',
   'dashboard-model': 'src/utils/dashboard-model.js',
   'group-model': 'src/utils/group-model.js',
-  'erd-contract': 'src/api/erd-contract.js',
+  'erd-contract': 'src/api/tax/erd-contract.js',
+  paths: 'src/routes/paths.js', // [추가 12/08 · TT-248]
 };
 for (const [name, entry] of Object.entries(sourceModules)) {
   await build({
@@ -32,12 +33,22 @@ for (const [name, entry] of Object.entries(sourceModules)) {
   });
 }
 const { ageOn } = await import(pathToFileURL(path.join(dir, 'account-service.mjs')).href);
-const { uploadTotals, transactionExamples, flagDuplicates, removeUpload, makeMeta, uploadBlocker } =
-  await import(pathToFileURL(path.join(dir, 'expense-service.mjs')).href);
+const {
+  uploadTotals,
+  transactionExamples,
+  flagDuplicates,
+  removeUpload,
+  makeMeta,
+  uploadBlocker,
+  uploadProblem,
+} = await import(pathToFileURL(path.join(dir, 'expense-service.mjs')).href);
 const {
   initial,
   normalizeTaxData,
   validateTaxData,
+  taxDataProblem,
+  submitProblem,
+  FIELD_STEP,
   settlementLabel,
   settlementTone,
   settlementText,
@@ -45,6 +56,17 @@ const {
 const { dashboardModel } = await import(pathToFileURL(path.join(dir, 'dashboard-model.mjs')).href);
 const { groupComparison } = await import(pathToFileURL(path.join(dir, 'group-model.mjs')).href);
 const dto = await import(pathToFileURL(path.join(dir, 'erd-contract.mjs')).href);
+const routes = await import(pathToFileURL(path.join(dir, 'paths.mjs')).href);
+
+// [추가 12/08 · TT-248] 화면 이름 ↔ 주소 (react-router-dom)
+assert.equal(routes.pageFromPath('/'), 'home');
+assert.equal(routes.pageFromPath('/dashboard/'), 'dashboard');
+assert.equal(routes.pathOf('home'), '/');
+assert.equal(routes.pathOf('stats'), '/stats');
+assert.equal(routes.legacyHashPath('/', '#dashboard'), '/dashboard'); // 예전 해시 주소
+assert.equal(routes.legacyHashPath('/', '#how'), null); // 홈 화면 앵커는 그대로
+assert.equal(routes.legacyHashPath('/input', '#x'), null);
+assert.equal(routes.legacyHashPath('/', ''), null);
 
 // 만 나이(한국 시각 기준)
 const now = Date.parse('2026-10-28T15:00:00Z');
@@ -83,6 +105,13 @@ assert.deepEqual(uploadTotals([...a, ...dup]), uploadTotals(a));
 const serverResult = { taxYear: 2026, decidedTax: 1100000, expectedRefund: 423000, details: [] };
 assert.equal(dashboardModel(initial, [...a, ...dup], serverResult).total, 85000);
 assert.equal(dashboardModel(initial, [...a, ...dup], serverResult).held, 2);
+// 상호명 대조 건수: 서버 거래는 listId가 있으면 대조된 거래 (method 글자 없음)
+const listed = [
+  { ...a[0], listId: 101 },
+  { ...a[1], listId: null },
+];
+assert.equal(dashboardModel(initial, listed, serverResult).matched, 1);
+assert.equal(dashboardModel(initial, listed, serverResult).other, 1);
 const files = [
   { id: 'a', name: 'a.csv', count: 2, at: '2026-10-29', source: 'card', status: '업로드 완료' },
   { id: 'b', name: 'b.csv', count: 1, at: '2026-10-29', source: 'hometax', status: '업로드 완료' },
@@ -108,6 +137,19 @@ assert.equal(converted.legacyAnnualRent, 12000000);
 assert.equal(converted.legacyRentNeedsReview, true);
 assert.match(validateTaxData({ ...initial, family: 1, children: 2 }), /자녀/);
 assert.equal(validateTaxData({ ...initial, family: 2, children: 2 }), '');
+// [추가 12/08 · TT-243] 틀린 칸 이름도 같이 돌려줌 (화면이 그 칸을 빨갛게 · 그 단계로 이동)
+assert.deepEqual(taxDataProblem({ ...initial, family: 1, children: 2 })?.field, 'children');
+assert.equal(taxDataProblem({ ...initial, family: 2, children: 2 }), null);
+assert.equal(taxDataProblem({ ...initial, salary: NaN })?.field, 'salary');
+assert.equal(taxDataProblem({ ...initial, irp: 100_000_001 })?.field, 'irp');
+assert.equal(taxDataProblem({ ...initial, companySize: '모름' })?.field, 'companySize');
+assert.equal(FIELD_STEP.irp, 5);
+assert.equal(FIELD_STEP.upload, 2);
+assert.equal(submitProblem({ ...initial, sme: '확인 필요', consent: true })?.field, 'sme');
+assert.equal(submitProblem({ ...initial, sme: '아니요', consent: false })?.field, 'consent');
+assert.equal(submitProblem({ ...initial, sme: '예', consent: true }), null);
+assert.equal(uploadProblem(unknown)?.field, 'upload');
+assert.equal(uploadProblem(a), null);
 
 // 환급 · 추가 납부 표기 (색 클래스 + 글자 표기)
 assert.equal(settlementLabel(-300000), '예상 추가 납부액');

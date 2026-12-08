@@ -7,7 +7,7 @@
 - v4.2(11/20): 알림 테이블 `NOTIFICATION` 추가 (계산 완료 · 마감 안내 · 채팅 알림 · 읽음 여부 `READ_YN` Y/N + 읽은 시각 `READ_AT` · 문구에 금융 정보 X). 이미 만든 계정은 DB 담당이 `78_v4.1에서_v4.2로.sql`로 올려요 (교육원 공용 DB는 11/20 적용 완료).
 - v4.3(11/24): 관리자 상담 채팅 테이블 `CONSULT_ROOM`(회원당 방 1개) · `CONSULT_MESSAGE`(보낸 사람 `SENDER_ID` · 내용 1000자) 추가 (관리자 여러 명이 답함 · 참여자 테이블 없음 · AI 챗봇 `CHAT_SESSION` · `CHAT_MESSAGE`와 따로). 이미 만든 계정은 DB 담당이 `77_v4.2에서_v4.3로.sql`로 올려요.
 - v4.4(11/24): 기준값 변경 이력 테이블 `CRITERIA_HISTORY` + 트리거 3개 추가 (세법 기준값 `DEDUCTION_TYPE` · `TAX_BRACKET` · `BENEFIT_CONDITION`을 UPDATE 하면 바뀐 칸마다 이전 값 · 새 값 · 바꾼 관리자가 자동으로 남음 · 기존 테이블 · SQL · 계산 서버는 그대로). 관리자 기준값 수정 기능은 UPDATE 때 `UPDATED_BY`(로그인한 관리자 번호) · `UPDATED_AT`만 같이 넣으면 돼요. 주인 계정에 `CREATE TRIGGER` 권한이 필요해요. 이미 만든 계정은 DB 담당이 `76_v4.3에서_v4.4로.sql`로 올려요.
-- v4.5(11/26): AI 챗봇 대화 테이블 `CHAT_SESSION` · `CHAT_MESSAGE` 삭제 (절세 가이드는 `RECOMMENDATION`만 써서 쓰는 코드가 없었음 · 인덱스 3개 · 시퀀스 2개도 같이 삭제 · 다른 테이블 · SQL · 계산 서버는 그대로 · Jira TT-186). 이미 만든 계정은 DB 담당이 `75_v4.4에서_v4.5로.sql`로 올려요. 로컬 DB는 그대로 둬도 동작에 문제없어요 (안 쓰는 테이블 2개가 남을 뿐). `00_초기화.sql`에는 두 테이블 · 시퀀스 삭제 줄을 남겨 뒀어요 (v4.4 이하로 만든 계정을 비울 때 필요).
+- v4.5(11/26): AI 챗봇 대화 테이블 `CHAT_SESSION` · `CHAT_MESSAGE` 삭제 (절세 가이드는 `RECOMMENDATION`만 써서 쓰는 코드가 없었음 · 인덱스 3개 · 시퀀스 2개도 같이 삭제 · 다른 테이블 · SQL · 계산 서버는 그대로 · Jira TT-186). 이미 만든 계정은 DB 담당이 `75_v4.4에서_v4.5로.sql`로 올려요. 로컬 DB는 그대로 둬도 동작에 문제없어요 (안 쓰는 테이블 2개가 남을 뿐). `00_초기화.sql`의 두 테이블 · 시퀀스 삭제 줄은 12/08(TT-241) 정리했어요 → v4.4 이하로 만든 계정에 남아 있으면 직접 DROP.
 - v4.6(11/26): 안 쓰는 칸 7개 삭제 — `MEMBER.NAME`(v3.5부터 실명 안 받음) · `GROUP_STAT`의 `TOTAL_SALARY_MIL` · `AVG_WITHHELD_TAX` · `AVG_PAYABLE_TAX` · `AVG_CARD_DEDUCTION` · `AVG_RENT_CREDIT` · `AVG_SME_REDUCTION`(그룹 비교는 인원 · 평균 급여 · 결정세액 · 환급세액만 씀) · `CK_GROUP_STAT_AMOUNT`는 남는 4칸으로 · `STAT_FILE` · `MERCHANT_LIST.EXCLUDE_ITEM` · `BASE_DATE`는 출처 · 근거 기록이라 남김 · 백엔드 · 계산 서버 · 화면은 그대로 · Jira TT-187. 이미 만든 계정은 DB 담당이 `74_v4.5에서_v4.6로.sql`로 올려요. 로컬 DB는 그대로 둬도 동작에 문제없어요 (안 쓰는 칸이 남을 뿐).
 - `03_데이터적재.sql`(가맹점 공공 데이터 · 가상 회원 · 소득 · 카드 내역 · 약 9만 줄)과 `cp949/` 복사본은 크기 때문에 저장소에 올리지 않고 팀 노션 zip으로만 공유해요.
 - 다운로드: 팀 노션 [🗄️ DB 작업 파일 — Oracle 적재용 (v4.6)](https://app.notion.com/p/3f899fb7397c80e3b37ef5308d3489a5)의 `DB_v4.6.zip`
@@ -17,12 +17,20 @@
 | 순서 | 파일 | 실행 계정 | 내용 |
 |---|---|---|---|
 | 계정 1 | `계정_1_생성.sql` | DB 관리자 | 주인 계정 · 계산 서버 계정 만들기 + 최소 권한 (이름 · 비밀번호는 실행할 때 입력) |
-| 0 | `00_초기화.sql` | 주인 | 기존 테이블·시퀀스 전부 삭제 (처음 만들 때는 건너뛰어도 됨) |
+| 0 | `00_초기화.sql` | 주인 | 기존 테이블·시퀀스 전부 삭제 (처음 만들 때는 건너뛰어도 됨) · 12/08부터 v4.5에서 없앤 챗봇 테이블(`CHAT_SESSION` · `CHAT_MESSAGE`)과 그 시퀀스는 지우지 않음 → v4.4 이하로 만든 계정에 남아 있으면 직접 DROP |
 | 1 | `01_schema.sql` | 주인 | 테이블 22개 · 제약조건 · 시퀀스 · 인덱스 · 트리거 3개 (v4.2: 알림 `NOTIFICATION` · v4.3: 상담 `CONSULT_ROOM` · `CONSULT_MESSAGE` · v4.4: 기준값 변경 이력 `CRITERIA_HISTORY` + 트리거 추가 · v4.5: 챗봇 대화 테이블 2개 삭제 · v4.6: 안 쓰는 칸 7개 삭제) |
 | 2 | `02_기준데이터.sql` | 주인 | 기준값 (`DEDUCTION_TYPE` · `TAX_BRACKET` · `BENEFIT_CONDITION` · `SPEND_CATEGORY` · `GROUP_STAT` 등) |
 | 3 | `03_데이터적재.sql` | 주인 | **팀 노션 zip에만 있음** · 가맹점 목록(`MERCHANT_LIST` · 공공 데이터) · 가상 회원 · 소득 · 카드 내역 |
 | 4 | `04_분류함수.sql` | 주인 | 가맹점명 정제 함수 `FN_NORMALIZE_NAME` (카드 내역 자동 분류용) |
 | 계정 2 | `계정_2_계산서버_권한.sql` | DB 관리자 | 계산 서버 계정에 기준값 3개 · 분류 목록 2개 읽기 권한 + 동의어 (02 다음) |
+
+## 그룹 통계 원본 · 갱신 스크립트
+
+- `statistics/`: 국세청 원본 2개(`gender-age-2024.xlsx` · `salary-2024.xlsx`) · 정제 csv 2개 · 파일 목록 `stat-file.json` (`STAT_FILE` 표와 같은 값 · 경로는 저장소 기준)
+- `scripts/refresh-group-stat.mjs`: 원본 xlsx → 정제 csv · `stat-file.json` · 화면이 쓰는 스냅샷 2개(`frontend/src/data/statistics/group-stat-2024.json` · `group-stat-metadata.json`)를 다시 만듦
+  - 실행: `frontend`에서 `npm install` 한 뒤 저장소 어디서든 `node database/scripts/refresh-group-stat.mjs` (xlsx 패키지는 frontend 것을 씀)
+  - DB 적재(`GROUP_STAT` · `STAT_FILE`)는 지금처럼 `02_기준데이터.sql` · 이 스크립트는 DB를 건드리지 않음
+- 12/08(TT-244) `frontend/src/data/statistics` · `frontend/scripts`에서 옮김 (PR #103 리뷰: 화면과 직접 관련 없는 데이터 검증 용도)
 
 ## 실행 순서
 

@@ -130,8 +130,6 @@
  │   │   └── nginx.conf                       # nginx 화면 서버 · /api · /ws 프록시 설정
  │   ├── public/
  │   │   └── favicon.svg                      # 파비콘
- │   ├── scripts/
- │   │   └── refresh-group-stat.mjs           # 그룹 통계 자료 갱신 스크립트
  │   ├── docs/                                # 기존 구현·검증·추출 관련 기록
  │   │   ├── history.md                       # 작업 이력 (최신이 맨 위)
  │   │   ├── API_INTEGRATION.md               # API 연동 참고
@@ -146,34 +144,44 @@
  │   ├── src/
  │   │   ├── main.jsx                         # React 진입점
  │   │   ├── App.jsx                          # 앱 최상위 컴포넌트·상태 연결
- │   │   ├── api/                             # Spring Boot API 호출 · 화면용 데이터 변환
- │   │   │   ├── api-client.js                # JWT 포함 공통 HTTP 요청 처리
- │   │   │   ├── faq-service.js               # FAQ 목록·상세·질문 분류 API 호출
- │   │   │   ├── guide-service.js             # 맞춤 절세 가이드 생성·조회 API 호출
- │   │   │   ├── account-service.js           # 로그인 · 로그아웃 · 현재 로그인 회원
- │   │   │   ├── card-upload-service.js       # 카드 업로드 · 거래 내역 서버 API 호출 (업로드 · 이력 · 거래 목록 · 삭제)
- │   │   │   ├── calculation-contract.js      # 계산 응답 계약 관련 로직
- │   │   │   ├── erd-contract.js              # ERD 관련 데이터 계약
- │   │   │   ├── expense-service.js           # 지출·업로드 관련 서비스
- │   │   │   ├── income-service.js            # 소득 · 공제 정보 저장 · 조회 API 호출
- │   │   │   ├── calculation-service.js       # 예상 세액 계산 · 저장된 계산 결과 조회 API 호출
- │   │   │   ├── benefit-service.js           # 청년 혜택 자격 진단 API 호출 · 준비 서류 안내
- │   │   │   ├── prediction-service.js        # 조건 변경 시뮬레이션 · 카드 합계 조회 API 호출
- │   │   │   ├── statistics-service.js        # 그룹 비교 통계 API 호출
- │   │   │   ├── notification-service.js      # 알림 목록 · 모두 읽음 API 호출
- │   │   │   ├── notification-stream.js       # 실시간 알림(SSE) 연결 · 끊기면 다시 연결
- │   │   │   ├── consult-service.js           # 상담 방 만들기 · 지난 메시지 · 관리자 방 목록 API 호출
- │   │   │   ├── consult-socket.js            # 상담 채팅 WebSocket(STOMP) 연결 · 구독 · 보내기
- │   │   │   ├── http.js                      # 공통 응답 봉투 {success, data, meta, error} 처리 · 오류를 ApiError로
- │   │   │   ├── member-api.js                # 회원가입 · 로그인 · 아이디 찾기 · 비밀번호 재설정 · 회원정보 수정 · 탈퇴
- │   │   │   ├── qualification-service.js     # 자격 정보(군 복무 · 입사일 · 회사 규모 · 무주택 세대주) 저장 · 조회
- │   │   │   ├── inquiry-service.js           # 고객센터 문의 작성 · 내 문의 목록 · 상세
- │   │   │   ├── admin-member-service.js      # 관리자 회원 목록 · 관리자 권한 부여/해제
- │   │   │   ├── admin-prediction-service.js  # 관리자 예측 결과 조회
- │   │   │   ├── tax-criteria-service.js      # 관리자 세법 기준값 조회 · 수정 · 구간 추가 · 새 연도 · 변경 이력
- │   │   │   ├── access-log-service.js        # 관리자 접근 기록 조회
- │   │   │   ├── *.test.js                    # http · member-api · qualification-service 단위 테스트
- │   │   │   └── services.js                  # 입력 기본값 · 입력 검사 · 화면 표기
+ │   │   ├── api/                             # Spring Boot API 호출 · 화면용 데이터 변환 (12/08 기능별 폴더 · TT-245)
+ │   │   │   ├── common/                      # 공통 요청 · 응답 처리
+ │   │   │   │   ├── api-client.js            # JWT 포함 공통 HTTP 요청 처리
+ │   │   │   │   ├── http.js                  # 공통 응답 봉투 {success, data, meta, error} 처리 · 오류를 ApiError로
+ │   │   │   │   └── http.test.js             # http.js 단위 테스트
+ │   │   │   ├── member/                      # 로그인 · 회원정보 · 자격 정보
+ │   │   │   │   ├── account-service.js       # 로그인 · 로그아웃 · 현재 로그인 회원
+ │   │   │   │   ├── member-api.js            # 회원가입 · 로그인 · 아이디 찾기 · 비밀번호 재설정 · 회원정보 수정 · 탈퇴
+ │   │   │   │   ├── qualification-service.js # 자격 정보(군 복무 · 입사일 · 회사 규모 · 무주택 세대주) 저장 · 조회
+ │   │   │   │   └── *.test.js                # member-api · qualification-service 단위 테스트
+ │   │   │   ├── tax/                         # 정보 입력 · 세액 계산 · 혜택 진단
+ │   │   │   │   ├── services.js              # 입력 기본값 · 입력 검사 · 화면 표기
+ │   │   │   │   ├── income-service.js        # 소득 · 공제 정보 저장 · 조회 API 호출
+ │   │   │   │   ├── calculation-service.js   # 예상 세액 계산 · 저장된 계산 결과 조회 API 호출
+ │   │   │   │   ├── calculation-contract.js  # 계산 응답 계약 관련 로직
+ │   │   │   │   ├── erd-contract.js          # ERD 관련 데이터 계약
+ │   │   │   │   └── benefit-service.js       # 청년 혜택 자격 진단 API 호출 · 준비 서류 안내
+ │   │   │   ├── expense/                     # 카드 · 현금영수증 업로드 · 지출 집계
+ │   │   │   │   ├── expense-service.js       # 지출·업로드 관련 서비스
+ │   │   │   │   └── card-upload-service.js   # 카드 업로드 · 거래 내역 서버 API 호출 (업로드 · 이력 · 거래 목록 · 삭제)
+ │   │   │   ├── simulation/                  # 조건 변경 시뮬레이션
+ │   │   │   │   └── prediction-service.js    # 조건 변경 시뮬레이션 · 카드 합계 조회 API 호출
+ │   │   │   ├── statistics/                  # 그룹 비교 통계
+ │   │   │   │   └── statistics-service.js    # 그룹 비교 통계 API 호출
+ │   │   │   ├── support/                     # 고객센터 · FAQ · 절세 가이드 · 상담 채팅
+ │   │   │   │   ├── inquiry-service.js       # 고객센터 문의 작성 · 내 문의 목록 · 상세
+ │   │   │   │   ├── faq-service.js           # FAQ 목록·상세·질문 분류 API 호출
+ │   │   │   │   ├── guide-service.js         # 맞춤 절세 가이드 생성·조회 API 호출
+ │   │   │   │   ├── consult-service.js       # 상담 방 만들기 · 지난 메시지 · 관리자 방 목록 API 호출
+ │   │   │   │   └── consult-socket.js        # 상담 채팅 WebSocket(STOMP) 연결 · 구독 · 보내기
+ │   │   │   ├── notification/                # 알림
+ │   │   │   │   ├── notification-service.js  # 알림 목록 · 모두 읽음 API 호출
+ │   │   │   │   └── notification-stream.js   # 실시간 알림(SSE) 연결 · 끊기면 다시 연결
+ │   │   │   └── admin/                       # 관리자
+ │   │   │       ├── admin-member-service.js  # 관리자 회원 목록 · 관리자 권한 부여/해제
+ │   │   │       ├── admin-prediction-service.js # 관리자 예측 결과 조회
+ │   │   │       ├── tax-criteria-service.js  # 관리자 세법 기준값 조회 · 수정 · 구간 추가 · 새 연도 · 변경 이력
+ │   │   │       └── access-log-service.js    # 관리자 접근 기록 조회
  │   │   ├── components/
  │   │   │   ├── common/                      # 공통 표현 컴포넌트
  │   │   │   │   ├── ComingSoon.jsx           # 서버 API 전 화면의 「준비 중」 안내
@@ -192,7 +200,14 @@
  │   │   │   │   └── FaqLayout.jsx            # FAQ 챗봇 레이아웃
  │   │   │   ├── guide/                       # 맞춤 절세 가이드 UI
  │   │   │   │   └── TaxGuidePanel.jsx        # 추천 항목별 설명 표시·접기/펼치기·로딩 및 오류 처리
- │   │   │   └── ui/                          # 재사용 UI 컴포넌트 다수
+ │   │   │   └── ui/                          # 재사용 UI 컴포넌트 (shadcn/ui · 12/08 용도별 폴더 · TT-246)
+ │   │   │       ├── button/                  # button · button-group · toggle · toggle-group
+ │   │   │       ├── input/                   # input · input-group · input-otp · textarea · switch · select · checkbox · field · label 등
+ │   │   │       ├── message/                 # message · message-scroller · bubble · attachment · marker
+ │   │   │       ├── overlay/                 # dialog · alert-dialog · sheet · drawer · popover · tooltip · 메뉴 · command
+ │   │   │       ├── navigation/              # navigation-menu · breadcrumb · pagination · tabs · sidebar
+ │   │   │       ├── layout/                  # card · separator · scroll-area · accordion · carousel · table 등
+ │   │   │       └── feedback/                # alert · badge · progress · skeleton · spinner · sonner · empty · avatar · chart · kbd
  │   │   │       # button.jsx, input.jsx, dialog.jsx, chart.jsx, table.jsx 등
  │   │   ├── pages/                           # 실제 화면 구성
  │   │   │   ├── admin/
@@ -225,18 +240,13 @@
  │   │   │       └── TaxInputPage.jsx         # 연말정산 입력 페이지
  │   │   ├── config/
  │   │   │   └── consent-versions.js          # 동의 버전 설정
- │   │   ├── data/statistics/                 # 2024년 그룹 통계 정적 자료
- │   │   │   ├── gender-age-2024.csv
- │   │   │   ├── gender-age-2024.xlsx
+ │   │   ├── data/statistics/                 # 그룹 통계 화면용 2024년 스냅샷 (원본 · 갱신 스크립트는 database/)
  │   │   │   ├── group-stat-2024.json
- │   │   │   ├── group-stat-metadata.json
- │   │   │   ├── salary-2024.csv
- │   │   │   ├── salary-2024.xlsx
- │   │   │   └── stat-file.json
+ │   │   │   └── group-stat-metadata.json
  │   │   ├── hooks/
  │   │   │   └── use-mobile.js                # 모바일 화면 대응 훅
  │   │   ├── routes/
- │   │   │   └── useHashRouting.js            # 기존 해시 라우팅
+ │   │   │   └── paths.js                     # 화면 이름 ↔ 주소 (react-router-dom · /dashboard 등 · 12/08 TT-248)
  │   │   ├── styles/
  │   │   │   ├── globals.css                  # 전역 스타일
  │   │   │   └── chatbot.css                  # 챗봇 FAQ 스타일
@@ -474,6 +484,9 @@
  │   ├── 01_schema.sql                        # 테이블 22개 · 제약조건 · 시퀀스 · 인덱스
  │   ├── 02_기준데이터.sql                     # 공제 · 세율 · 혜택 조건 등 기준값
  │   ├── 04_분류함수.sql                       # 가맹점명 정제 함수 FN_NORMALIZE_NAME
+ │   ├── statistics/                          # 그룹 통계 원본(국세청 xlsx) · 정제(csv) · 파일 목록(stat-file.json)
+ │   ├── scripts/
+ │   │   └── refresh-group-stat.mjs           # 원본 xlsx → 정제 csv · 화면 스냅샷 다시 만들기
  │   └── 계정_2_계산서버_권한.sql               # 계산 서버 계정 읽기 권한 (DB 관리자)
  │   # 03_데이터적재.sql · cp949/ 복사본은 크기 때문에 팀 노션 「DB 작업 파일 — Oracle 적재용 (v4.6)」 페이지의 DB_v4.6.zip에만 있음
  │
