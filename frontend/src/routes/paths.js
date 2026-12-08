@@ -15,6 +15,13 @@ export function pathOf(page) {
   return page === 'home' ? '/' : `/${page}`;
 }
 
+// [추가 12/08 · 이우진 · 라우터 ②] 시뮬레이션은 주소로 구분 (예전: mode 상태 + #input · #compare)
+//   조건 바꾸기 /simulation/input · 비교 /simulation/compare · 일반 정보 입력은 /input 그대로
+export const SIM_INPUT = 'simulation/input';
+export const SIM_COMPARE = 'simulation/compare';
+// 예전 화면 이름 → 새 화면 이름 (즐겨찾기 · 공유한 주소 /#compare) · /compare 주소는 App 라우트가 바꿈
+const RENAMED = { compare: SIM_COMPARE };
+
 // 홈 화면 안의 이동용 앵커 (#features · #how) · 화면 이름이 아님
 const LANDING_ANCHORS = ['features', 'how'];
 
@@ -25,5 +32,5 @@ const LANDING_ANCHORS = ['features', 'how'];
 export function legacyHashPath(pathname, hash) {
   const name = String(hash || '').replace(/^#\/?/, '');
   if (pageFromPath(pathname) !== 'home' || !name || LANDING_ANCHORS.includes(name)) return null;
-  return pathOf(name);
+  return pathOf(RENAMED[name] || name);
 }
