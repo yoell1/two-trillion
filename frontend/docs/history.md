@@ -2,6 +2,15 @@
 
 최신 작업이 맨 위에 오도록 기록한다.
 
+### [2026-12-08] 상담 채팅 상담사가 들어왔을 때만 「상담사가 연결되었어요」 (TT-239)
+- **작업 내용**:
+  - `api/consult-socket.js`: 방 구독으로 온 글 가운데 `type: 'PRESENCE'` 는 메시지 목록에 넣지 않고 `onPresence(adminOnline)` 로 넘김
+  - `api/consult-service.js`: `fetchConsultPresence(roomId)` 추가 (CONSULT-05 · 연결될 때마다 한 번)
+  - `ConsultChat.jsx`: 회원 화면 상태 문구 · 상담사가 방에 있으면 「상담사가 연결되었어요」, 없으면 「상담사를 기다리고 있어요 · 메시지를 남기면 확인 후 답변해요」 · 아직 모르면 지금 문구 · 관리자 화면은 그대로 「연결됨」
+  - `tests/consult-chat.mjs`: 접속 여부 조회 주소 · PRESENCE 알림이 메시지로 들어가지 않는지 검사 추가
+- **변경 사유**: 발표 후 개선 메모 (12/03 강사님 피드백) · TT-227 에서 임시로 바꾼 문구를 실제 상담사 접속 여부에 맞게
+- **검증 결과**: `tests/consult-chat.mjs` 통과 · 고친 파일 prettier 통과
+
 ### [2026-12-08] 대시보드가 브라우저에 남은 예전 결과를 DB 결과보다 먼저 보여 주는 문제 (TT-237)
 - **작업 내용**:
   - `App.jsx`: 대시보드 · 통계 화면에 들어오면 항상 DB 최신 결과(`fetchLatestCalculation`)를 불러와 씀 · 같은 결과(`predictionId`)면 그대로 둬서 다시 그리지 않음 · 계산한 적 없거나 연결이 안 되면 지금 화면 유지
