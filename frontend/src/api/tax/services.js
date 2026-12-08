@@ -112,6 +112,8 @@ export const FIELD_STEP = {
 // sessionStorage: 브라우저 탭 하나가 열려 있는 동안 값을 보관하는 곳 (새로고침 O · 탭을 닫으면 사라짐)
 // name: 'form'(입력 화면 값 · 단계) · 'sim'(시뮬레이션 출발값) · owner: 회원 구분 (다른 계정 값이 섞이지 않게)
 const draftKey = (name, owner) => `hope-draft-${owner}-${name}`;
+// 임시 보관 이름 전부 (로그아웃 · 시뮬레이션 새로 시작)
+export const ALL_DRAFTS = ['form', 'sim', 'compare'];
 export const draftStore = {
   load(name, owner) {
     try {
@@ -130,9 +132,11 @@ export const draftStore = {
       return false;
     }
   },
-  clear(owner) {
+  // [수정 12/08 · 이우진 · 라우터 ②] 지울 이름을 고를 수 있게 · 기본은 예전과 같이 입력 · 시뮬레이션 입력
+  //   비교 화면 보관(compare)은 시뮬레이션을 새로 시작하거나 로그아웃할 때만 지움 (ALL_DRAFTS)
+  clear(owner, names = ['form', 'sim']) {
     try {
-      ['form', 'sim'].forEach((name) => sessionStorage.removeItem(draftKey(name, owner)));
+      names.forEach((name) => sessionStorage.removeItem(draftKey(name, owner)));
     } catch {
       // 저장소를 못 쓰는 브라우저 → 지울 것도 없음
     }

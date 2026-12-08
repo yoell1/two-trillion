@@ -2,6 +2,20 @@
 
 최신 작업이 맨 위에 오도록 기록한다.
 
+### [2026-12-08] 라우터 ② App.jsx 가볍게 · 시뮬레이션 주소 · 로그인 보호 라우트 · 새로고침 동작
+- **작업 내용** (노션 「내 파트 라우터 전환 계획」 ② · 발표 후 개선 메모 3 · 6번):
+  - 화면 고르기: `page === …` 조건 나열 → `<Routes>` · 로그인 전 화면(홈 · 로그인 · 가입 · 재설정)과 로그인 후 화면(사이드바 · 상단바 틀 + `<Outlet>`)을 라우트로 나눔
+  - 로그인 보호: 로그인 안 했으면 로그인 후 화면은 `/login` · 로그인했으면 `/login` · `/signup` · `/reset` 은 `/dashboard` (`Navigate replace`) · 없는 주소는 로그인 여부에 따라 `/dashboard` 또는 `/`
+  - 조건 변경 시뮬레이션: `hooks/useSimulation.js` 로 묶음 (상태 7개 · 시작 · 계산 · 임시 보관 · 되살리기) · `mode` 상태 대신 주소로 구분 → `/simulation/input`(조건 바꾸기) · `/simulation/compare`(비교) · 예전 `/compare` · `/#compare` 는 새 주소로
+  - 서버 알림(SSE): `hooks/useNotifications.js` 로 옮김 (동작 같음)
+  - 대시보드 · 통계: 최근 결과 · 그룹 통계 불러오기와 「아직 계산 결과가 없어요」 안내를 `routes/ResultRoute.jsx` 로 (계산 직후에는 방금 결과를 바로 씀)
+  - `SimulationPage` 「다시 조건 수정」: `setMode` · `setFormSeed` · `go('input')` → `onEdit`
+  - 사이드바 · 상단바: 시뮬레이션 두 화면 이름 (`simulation/input` → 「조건 변경 시뮬레이션」 · `simulation/compare` → 「시뮬레이션 비교」 · 사이드바는 대시보드 켬)
+  - 새로고침: 비교 화면에서 새로고침해도 비교 결과 유지 (임시 보관 `compare` · 예전엔 「비교할 결과가 없어요」) · `draftStore.clear(owner, names)` 로 지울 이름 선택 · 로그아웃 · 시뮬레이션 새로 시작 때 전부 지움(`ALL_DRAFTS`)
+  - `App.jsx` 709줄 → 492줄 · 안 쓰던 상태(`filter` · `statsFilter`) 삭제
+- **변경 사유**: 강사님 12/03 「App.jsx가 비대함 · 발표가 끝나면 react-router-dom을 적용해 라우팅 처리」 · 발표 후 개선 메모 6번(새로고침 동작 전반)
+- **검증 결과**: `npm test` 통과 · `vite build` 성공 · prettier 통과 · 브라우저(Playwright · API는 가짜 응답)로 확인: 비로그인 `/dashboard` → `/login` · 로그인 상태 `/login` → `/dashboard` · `/compare` → `/simulation/compare` · `/#stats` → `/stats` · 없는 주소 → `/dashboard` · `/expenses` → `/input` · 대시보드 「조건 변경 시뮬레이션」 → `/simulation/input`(상단 「조건 변경 시뮬레이션」 · 사이드바 대시보드) → 새로고침 유지 → 뒤로 가기 대시보드 · 사이드바 「정보 입력」 → `/input`(일반) · 비교 화면 임시 보관 → `/simulation/compare` 새로고침해도 비교 화면 유지 · 결과 있을 때 대시보드 · 통계 그림 · 화면 오류 0
+
 ### [2026-12-08] 문의 내용 · 답변 줄바꿈 그대로 표시
 - **작업 내용**: 고객센터 내 문의(`pages/support/SupportPage.jsx`)와 관리자 문의 관리(`pages/admin/AdminTools.jsx`)의 문의 내용 · 답변에 `white-space: pre-wrap` (+ 긴 글자 줄바꿈 `overflow-wrap: anywhere`)
 - **변경 사유**: 발표 후 개선 메모 5번 · 강사님이 서버 PC에서 보낸 문의의 줄바꿈이 빠져 한 줄로 보였음 (DB에는 줄바꿈이 저장돼 있음)
