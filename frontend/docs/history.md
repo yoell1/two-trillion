@@ -2,6 +2,11 @@
 
 최신 작업이 맨 위에 오도록 기록한다.
 
+### [2026-12-08] 문의 내용 · 답변 줄바꿈 그대로 표시
+- **작업 내용**: 고객센터 내 문의(`pages/support/SupportPage.jsx`)와 관리자 문의 관리(`pages/admin/AdminTools.jsx`)의 문의 내용 · 답변에 `white-space: pre-wrap` (+ 긴 글자 줄바꿈 `overflow-wrap: anywhere`)
+- **변경 사유**: 발표 후 개선 메모 5번 · 강사님이 서버 PC에서 보낸 문의의 줄바꿈이 빠져 한 줄로 보였음 (DB에는 줄바꿈이 저장돼 있음)
+- **검증 결과**: `npm test` 통과 · `vite build` 성공 · prettier 통과
+
 ### [2026-12-08] react-router-dom 적용 · 해시 주소(#dashboard) → 주소(/dashboard) (TT-248)
 - **작업 내용** (노션 「내 파트 라우터 전환 계획」 ① 라우터만 교체):
   - `react-router-dom` 7.18.5 추가 · `main.jsx` 에서 `BrowserRouter` 로 감쌈
