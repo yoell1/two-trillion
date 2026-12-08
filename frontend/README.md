@@ -45,8 +45,8 @@ frontend/
 │   ├── api/             # 데이터 서비스·API 연동 (기능별 폴더: common · member · tax · expense · simulation · statistics · support · notification · admin)
 │   ├── components/      # 공통 UI·레이아웃
 │   ├── pages/           # 화면별 컴포넌트
-│   ├── routes/          # 화면 이름 ↔ 주소 (react-router-dom)
-│   ├── hooks/
+│   ├── routes/          # 화면 이름 ↔ 주소 (react-router-dom) · 결과 화면 공통(ResultRoute)
+│   ├── hooks/           # useSimulation(조건 변경 시뮬레이션) · useNotifications(서버 알림)
 │   ├── utils/
 │   ├── config/
 │   ├── data/
@@ -166,7 +166,7 @@ npm run preview
 | 고객센터 | 자주 묻는 질문, 문의 작성 · 내 문의 조회 |
 | 관리자 | 문의 관리 · 회원 관리(권한 부여/해제) · 세법 기준값 관리 · 예측 결과 조회 · 접근 기록 조회 |
 
-화면 이동은 react-router-dom(`BrowserRouter` · `main.jsx`)을 씁니다. 주소는 `/dashboard`처럼 화면 이름 그대로이고(`src/routes/paths.js`), 화면 · 컴포넌트는 지금처럼 `go('dashboard')`로 이동합니다. 예전 해시 주소(`/#dashboard`)로 들어오면 새 주소로 바꿔 줍니다. 주소에 `#`이 없으므로 배포 서버는 모르는 주소에 `index.html`을 돌려줘야 합니다(vite dev · preview는 기본 · 시연용 nginx는 `docker/nginx.conf`의 `try_files`). (12/08 · TT-248 · 예전: `useHashRouting.js` 해시 라우팅)
+화면 이동은 react-router-dom(`BrowserRouter` · `main.jsx`)을 씁니다. 주소는 `/dashboard`처럼 화면 이름 그대로이고(`src/routes/paths.js`), 화면 · 컴포넌트는 지금처럼 `go('dashboard')`로 이동합니다. 예전 해시 주소(`/#dashboard`)로 들어오면 새 주소로 바꿔 줍니다. 주소에 `#`이 없으므로 배포 서버는 모르는 주소에 `index.html`을 돌려줘야 합니다(vite dev · preview는 기본 · 시연용 nginx는 `docker/nginx.conf`의 `try_files`). (12/08 · TT-248 · 예전: `useHashRouting.js` 해시 라우팅) 화면은 `App.jsx` 의 `<Routes>` 로 고르고, 로그인 후 화면은 로그인하지 않으면 `/login` 으로 보냅니다. 조건 변경 시뮬레이션은 `/simulation/input`(조건 바꾸기) · `/simulation/compare`(비교) 주소로 일반 정보 입력(`/input`)과 구분합니다 (12/08 · 라우터 ②).
 
 ### 데이터 및 서버 연동 상태
 

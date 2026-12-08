@@ -3,6 +3,7 @@ import { ArrowRight, LogOut, ShieldCheck, Leaf } from 'lucide-react';
 import { nav, Logo } from '@/components/common/site-primitives.jsx';
 
 // 기존 메뉴·사용자 정보·로그아웃을 포함한 사이드바입니다.
+// [수정 12/08 · 이우진 · 라우터 ②] 시뮬레이션 화면(simulation/input · simulation/compare)이면 대시보드 메뉴를 켬
 export default function Sidebar({ page, data, mobile, admin, go, onLogout, normalInput }) {
   return (
     <aside className={'sidebar ' + (mobile ? 'open' : '')}>
@@ -15,7 +16,9 @@ export default function Sidebar({ page, data, mobile, admin, go, onLogout, norma
           <button
             key={id}
             onClick={() => (id === 'input' ? normalInput() : go(id))}
-            className={page === id || (page === 'compare' && id === 'dashboard') ? 'active' : ''}
+            className={
+              page === id || (page.startsWith('simulation/') && id === 'dashboard') ? 'active' : ''
+            }
           >
             <Icon size={19} />
             {label}

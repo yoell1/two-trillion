@@ -46,9 +46,9 @@ function changedKeys(base, sim) {
   );
 }
 
+// [수정 12/08 · 이우진 · 라우터 ②] setMode · setFormSeed → onEdit (시뮬레이션은 mode 상태 대신 주소 /simulation/input)
 export default function SimulationPage({
-  setMode,
-  setFormSeed,
+  onEdit,
   go,
   sim,
   baseData,
@@ -65,14 +65,7 @@ export default function SimulationPage({
           <h1>조건을 바꾸니, 이렇게 달라졌어요</h1>
           <p>원본 정보는 그대로 유지하고, 변경한 조건의 결과를 비교해요.</p>
         </div>
-        <Btn
-          secondary
-          onClick={() => {
-            setMode('simulation');
-            setFormSeed((s) => s + 1);
-            go('input');
-          }}
-        >
+        <Btn secondary onClick={onEdit}>
           다시 조건 수정 <SlidersHorizontal size={16} />
         </Btn>
       </div>

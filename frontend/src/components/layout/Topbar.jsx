@@ -80,7 +80,11 @@ export default function Topbar({
         <ChevronRight size={13} />
         <b>
           {nav.find((n) => n[0] === page)?.[1] ||
-            (page === 'compare' ? '시뮬레이션 비교' : '관리자 콘솔')}
+            (page === 'simulation/compare'
+              ? '시뮬레이션 비교'
+              : page === 'simulation/input'
+                ? '조건 변경 시뮬레이션'
+                : '관리자 콘솔')}
         </b>
       </div>
       <div>
