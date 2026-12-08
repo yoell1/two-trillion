@@ -61,6 +61,9 @@ import styles from './AdminCriteria.module.css';
 // [수정 11/20] F-18 문의 관리: 브라우저 체험 데이터(inquiryService) → 서버 API
 //   GET /api/admin/inquiries?status= (전체 목록) · PUT /api/admin/inquiries/{id}/answer ([확인 중] · 답변 등록)
 //   이름도 서버 응답에 맞춤: id → inquiryId · category → inquiryType · text → content
+// [추가 12/08 · 이우진] 문의 · 답변 줄바꿈 그대로 표시
+const PRE_WRAP = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' };
+
 export function InquiryManagement() {
   const [rows, setRows] = useState([]),
     [type, setType] = useState(''),
@@ -159,12 +162,13 @@ export function InquiryManagement() {
             <p>
               회원 번호 {q.memberId} · 작성 {formatDateTime(q.createdAt)}
             </p>
-            <p>{q.content}</p>
+            {/* [수정 12/08 · 이우진] 입력한 줄바꿈 그대로 보이게 (pre-wrap) */}
+            <p style={PRE_WRAP}>{q.content}</p>
             {q.status === 'CHECKING' && <p>문의자 화면 안내: {CHECKING_MESSAGE}</p>}
             {q.status === 'ANSWERED' ? (
               // [수정 11/20] 답변 완료된 문의는 읽기만 · 이유: 서버가 다시 바꾸는 것을 409로 막음 (답변 보호)
               <>
-                <p>답변: {q.answer}</p>
+                <p style={PRE_WRAP}>답변: {q.answer}</p>
                 <p>
                   답변 시각 {formatDateTime(q.answeredAt)} · 답변자 번호 {q.answererId}
                 </p>

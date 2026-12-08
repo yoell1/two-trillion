@@ -19,6 +19,9 @@ import ConsultChat from '@/pages/support/ConsultChat.jsx';
 // FAQ·문의 작성·내 문의 목록을 보여줍니다.
 // [수정 11/20] inquiries · setInquiries 를 받지 않음 · 이유: 문의 목록을 이 화면이 서버에서 직접 불러옴
 //   ([수정 11/23] App도 더 이상 넘겨주지 않음 · 체험판 삭제 때 App의 inquiries 상태를 지움)
+// [추가 12/08 · 이우진] 문의 · 답변 줄바꿈 그대로 표시
+const PRE_WRAP = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' };
+
 export default function SupportPage({
   search,
   setSearch,
@@ -240,12 +243,13 @@ export default function SupportPage({
                   <b>{q.title}</b>
                   <small>{formatDateTime(q.createdAt)}</small>
                 </summary>
-                <p>{q.content}</p>
+                {/* [수정 12/08 · 이우진] 입력한 줄바꿈 그대로 보이게 (pre-wrap) · 데이터에는 줄바꿈이 저장돼 있음 */}
+                <p style={PRE_WRAP}>{q.content}</p>
                 {q.answeredAt && <small>답변 시각: {formatDateTime(q.answeredAt)}</small>}
                 <div className="review">
                   <b>답변</b>
                   {/* 확인 중이면 고정 안내 「확인 후 답변 드리겠습니다.」 (D-22) */}
-                  <p>{answerText(q)}</p>
+                  <p style={PRE_WRAP}>{answerText(q)}</p>
                 </div>
               </details>
             );
